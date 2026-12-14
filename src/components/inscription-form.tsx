@@ -35,6 +35,63 @@ const inicial: Estado = {
 const campoTexto =
   "w-full resize-y border border-input bg-white/50 px-3 py-3 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive";
 
+const ESPERA_ENVIO_MS = 20000;
+
+type ResultadoEnvio = { ok: boolean; demora: boolean };
+
+async function enviarCandidatura(
+  destino: string,
+  corpo: Record<string, string>,
+): Promise<ResultadoEnvio> {
+  try {
+    const resposta = await fetch(
+      `https://formsubmit.co/ajax/${encodeURIComponent(destino)}`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify(corpo),
+        signal: AbortSignal.timeout(ESPERA_ENVIO_MS),
+      },
+    );
+    const json = (await resposta.json().catch(() => null)) as {
+      success?: string | boolean;
+    } | null;
+    return {
+      ok: resposta.ok && (json?.success === true || json?.success === "true"),
+      demora: false,
+    };
+  } catch (erro) {
+    const nome = erro instanceof Error ? erro.name : "";
+    return { ok: false, demora: nome === "TimeoutError" || nome === "AbortError" };
+  }
+}
+
+/** Mostra o ecrã de confirmação assim que uma caixa aceita. Não espera pela outra. */
+function primeiroEnvio(pedidos: Promise<ResultadoEnvio>[]): Promise<"ok" | "demora" | "falha"> {
+  return new Promise((resolve) => {
+    let faltam = pedidos.length;
+    let demorou = false;
+    if (faltam === 0) {
+      resolve("falha");
+      return;
+    }
+    for (const pedido of pedidos) {
+      pedido.then((resultado) => {
+        if (resultado.ok) {
+          resolve("ok");
+          return;
+        }
+        if (resultado.demora) demorou = true;
+        faltam -= 1;
+        if (faltam === 0) resolve(demorou ? "demora" : "falha");
+      });
+    }
+  });
+}
+
 export function InscriptionForm({ destinos }: { destinos: string[] }) {
   const [estado, setEstado] = useState<Estado>(inicial);
   const [erros, setErros] = useState<ErrosInscricao>({});
@@ -93,34 +150,18 @@ export function InscriptionForm({ destinos }: { destinos: string[] }) {
     };
     setAEnviar(true);
     try {
-      const respostas = await Promise.all(
-        destinos.map(async (destino) => {
-          const resposta = await fetch(
-            `https://formsubmit.co/ajax/${encodeURIComponent(destino)}`,
-            {
-              method: "POST",
-              headers: {
-                "Content-Type": "application/json",
-                Accept: "application/json",
-              },
-              body: JSON.stringify(corpo),
-            },
-          );
-          const json = (await resposta.json().catch(() => null)) as {
-            success?: string | boolean;
-          } | null;
-          return resposta.ok && (json?.success === true || json?.success === "true");
-        }),
+      const resultado = await primeiroEnvio(
+        destinos.map((destino) => enviarCandidatura(destino, corpo)),
       );
-
-      if (respostas.some((chegou) => !chegou)) {
-        setErroGeral(
-          "O envio não chegou à caixa dos organizadores. Se esta for a primeira candidatura, abre o email de ativação do FormSubmit e tenta outra vez.",
-        );
+      if (resultado === "ok") {
+        setEnviado(true);
         return;
       }
-
-      setEnviado(true);
+      setErroGeral(
+        resultado === "demora"
+          ? "O envio demorou demais e foi interrompido. Espera um minuto e tenta outra vez."
+          : "O envio não chegou aos organizadores. Espera um minuto e tenta outra vez.",
+      );
     } catch {
       setErroGeral("Sem ligação. Verifica a rede e tenta outra vez.");
     } finally {
