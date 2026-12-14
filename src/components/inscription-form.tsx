@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent, type HTMLAttributes, type ReactNode } from "react";
+import { useEffect, useRef, useState, type FormEvent, type HTMLAttributes, type ReactNode } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -41,6 +41,13 @@ export function InscriptionForm({ destinos }: { destinos: string[] }) {
   const [erroGeral, setErroGeral] = useState("");
   const [aEnviar, setAEnviar] = useState(false);
   const [enviado, setEnviado] = useState(false);
+  const confirmacao = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!enviado) return;
+    confirmacao.current?.focus();
+    confirmacao.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [enviado]);
 
   function atualizar<K extends keyof Estado>(campo: K, valor: Estado[K]) {
     setEstado((atual) => ({ ...atual, [campo]: valor }));
@@ -100,9 +107,9 @@ export function InscriptionForm({ destinos }: { destinos: string[] }) {
             },
           );
           const json = (await resposta.json().catch(() => null)) as {
-            success?: string;
+            success?: string | boolean;
           } | null;
-          return resposta.ok && json?.success === "true";
+          return resposta.ok && (json?.success === true || json?.success === "true");
         }),
       );
 
@@ -123,21 +130,22 @@ export function InscriptionForm({ destinos }: { destinos: string[] }) {
 
   if (enviado) {
     return (
-      <div className="invitation px-6 py-10 sm:px-10">
+      <div
+        ref={confirmacao}
+        tabIndex={-1}
+        role="status"
+        aria-live="polite"
+        className="invitation scroll-mt-28 px-6 py-12 outline-none sm:px-10 sm:py-16"
+      >
         <p className="text-xs tracking-[0.28em] text-primary uppercase">
-          Candidatura recebida
+          Candidatura pedida
         </p>
         <h3 className="mt-3 font-display text-4xl leading-tight italic sm:text-5xl">
-          O teu pedido chegou.
+          O teu pedido foi enviado.
         </h3>
-        <p className="mt-5 text-base leading-relaxed">
-          Recebemos a candidatura de {estado.nome.trim()} ({estado.email.trim()}).
-          A participação está sujeita a aprovação da organização.
-        </p>
-        <p className="mt-4 text-base leading-relaxed">
-          Se fores aceite, recebes as informações para confirmares a tua
-          presença e para efetuares o pagamento. A data e o horário estão a definir. Até lá,
-          o lugar não está reservado.
+        <p className="mt-5 text-lg leading-relaxed">
+          A tua candidatura foi pedida. A organização vai contactar-te em breve
+          por email.
         </p>
       </div>
     );
@@ -175,12 +183,6 @@ export function InscriptionForm({ destinos }: { destinos: string[] }) {
           onChange={(event) => atualizar("empresa", event.target.value)}
         />
       </div>
-
-      {erroGeral ? (
-        <p role="alert" className="mt-6 border border-destructive/40 px-4 py-3 text-sm text-destructive">
-          {erroGeral}
-        </p>
-      ) : null}
 
       <div className="mt-8 grid gap-5">
         <Campo
@@ -299,6 +301,12 @@ export function InscriptionForm({ destinos }: { destinos: string[] }) {
         Após a aprovação da candidatura, receberás as informações necessárias
         para confirmares a tua participação e efetuares o pagamento.
       </p>
+
+      {erroGeral ? (
+        <p role="alert" className="mt-6 border border-destructive/40 px-4 py-3 text-sm text-destructive">
+          {erroGeral}
+        </p>
+      ) : null}
 
       <Button
         type="submit"
