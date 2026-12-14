@@ -1,6 +1,6 @@
 /**
- * Dados do encontro. O link Stripe e os emails
- * vêm das variáveis de ambiente — vê .env.example.
+ * Dados do encontro. As candidaturas seguem para os endereços
+ * em destinosInscricao. O email de privacidade vem de CONTACT_EMAIL.
  */
 
 function linkStripeSeguro(url: string): string | null {
@@ -20,6 +20,10 @@ function linkStripeSeguro(url: string): string | null {
 
 let avisouLink = false;
 
+/**
+ * Link Stripe validado. A 2.ª edição não o mostra:
+ * o pagamento segue depois da aprovação, pelas instruções dos organizadores.
+ */
 export function linkPagamento(): string | null {
   const bruto = process.env.STRIPE_PAYMENT_LINK?.trim() ?? "";
   if (!bruto) return null;
@@ -39,30 +43,28 @@ function emailValido(valor: string | undefined): string | null {
   return email;
 }
 
-/** Caixa que recebe o formulário. Fica no JavaScript da página, porque o browser envia o email. */
-export function destinoInscricao(): string | null {
-  return (
-    emailValido(process.env.INSCRICAO_EMAIL) ??
-    emailValido(process.env.NEXT_PUBLIC_INSCRICAO_EMAIL)
-  );
+/** Caixas que recebem a candidatura. Ficam no JavaScript da página, porque o browser envia o email. */
+export function destinosInscricao(): string[] {
+  return ["catiasofiarituais@gmail.com", "stefano@stefanoaguiar.com"];
 }
 
 export function emailPrivacidade(): string | null {
-  return emailValido(process.env.CONTACT_EMAIL) ?? destinoInscricao();
+  return emailValido(process.env.CONTACT_EMAIL) ?? destinosInscricao()[0] ?? null;
 }
 
 export const evento = {
   nome: "Love Temple",
+  edicao: "2.ª edição",
+  tema: "Renascer pelo Prazer",
   responsavel: "Organização do Love Temple",
-  dataISO: "2026-10-13",
-  dataLabel: "13 de outubro de 2026",
-  diaSemana: "Terça-feira",
-  horario: "19h às 23h",
+  dataLabel: "A definir",
+  horario: "A definir",
   fuso: "",
-  local: "Porto | Espaço a anunciar",
-  lugares: 15,
-  valor: "20€",
-  retencao: "12 de novembro de 2026",
-  // Fecha a lista à mão, quando os 15 lugares estiverem confirmados.
+  local: "Porto (centro)",
+  localNota:
+    "A localização será comunicada aos participantes confirmados.",
+  valorComunidade: "25€",
+  valorFora: "45€",
+  // Fecha as candidaturas à mão, quando a organização quiser.
   inscricoesAbertas: true,
 } as const;

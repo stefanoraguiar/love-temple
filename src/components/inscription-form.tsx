@@ -6,35 +6,36 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { normalizar, validarInscricao, type ErrosInscricao } from "@/lib/validacao";
+import {
+  normalizar,
+  validarInscricao,
+  type DadosInscricao,
+  type ErrosInscricao,
+  type Experiencia,
+} from "@/lib/validacao";
 
-type Estado = {
-  nome: string;
-  email: string;
-  telemovel: string;
-  comunidade: boolean;
-  maioridade: boolean;
-  consentimento: boolean;
-  empresa: string;
-};
+type Estado = DadosInscricao;
 
 const inicial: Estado = {
   nome: "",
+  idade: "",
   email: "",
   telemovel: "",
-  comunidade: false,
+  experiencia: "",
+  motiva: "",
+  explorar: "",
+  limites: "",
   maioridade: false,
+  acordos: false,
+  aprovacao: false,
   consentimento: false,
   empresa: "",
 };
 
-export function InscriptionForm({
-  pagamentoUrl,
-  emailDestino,
-}: {
-  pagamentoUrl: string | null;
-  emailDestino: string | null;
-}) {
+const campoTexto =
+  "w-full resize-y border border-input bg-white/50 px-3 py-3 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive";
+
+export function InscriptionForm({ destinos }: { destinos: string[] }) {
   const [estado, setEstado] = useState<Estado>(inicial);
   const [erros, setErros] = useState<ErrosInscricao>({});
   const [erroGeral, setErroGeral] = useState("");
@@ -58,44 +59,56 @@ export function InscriptionForm({
     setErros(encontrados);
     if (Object.keys(encontrados).length > 0) return;
 
-    if (!emailDestino) {
+    if (destinos.length === 0) {
       setErroGeral(
-        "A caixa de correio dos organizadores ainda não está ligada. Até lá, a inscrição não sai desta página.",
+        "A caixa de correio dos organizadores ainda não está ligada. Até lá, a candidatura não sai desta página.",
       );
       return;
     }
 
     const dados = normalizar(estado);
+    const corpo = {
+      nome: dados.nome,
+      idade: dados.idade,
+      email: dados.email,
+      telemovel: dados.telemovel,
+      ja_participaste: dados.experiencia,
+      o_que_te_traz: dados.motiva,
+      o_que_gostarias_de_explorar: dados.explorar,
+      limites_ou_necessidades: dados.limites || "Não indicado",
+      confirma_18: "sim",
+      aceita_acordos: "sim",
+      sujeita_a_aprovacao: "sim",
+      _subject: `Candidatura Love Temple — ${dados.nome}`,
+      _template: "table",
+      _captcha: "false",
+      _replyto: dados.email,
+    };
     setAEnviar(true);
     try {
-      const resposta = await fetch(
-        `https://formsubmit.co/ajax/${encodeURIComponent(emailDestino)}`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Accept: "application/json",
-          },
-          body: JSON.stringify({
-            nome: dados.nome,
-            email: dados.email,
-            telemovel: dados.telemovel,
-            comunidade: "sim",
-            maioridade: "sim",
-            _subject: `Inscrição Love Temple — ${dados.nome}`,
-            _template: "table",
-            _captcha: "false",
-            _replyto: dados.email,
-          }),
-        },
+      const respostas = await Promise.all(
+        destinos.map(async (destino) => {
+          const resposta = await fetch(
+            `https://formsubmit.co/ajax/${encodeURIComponent(destino)}`,
+            {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                Accept: "application/json",
+              },
+              body: JSON.stringify(corpo),
+            },
+          );
+          const json = (await resposta.json().catch(() => null)) as {
+            success?: string;
+          } | null;
+          return resposta.ok && json?.success === "true";
+        }),
       );
-      const corpo = (await resposta.json().catch(() => null)) as {
-        success?: string;
-      } | null;
 
-      if (!resposta.ok || corpo?.success !== "true") {
+      if (respostas.some((chegou) => !chegou)) {
         setErroGeral(
-          "O envio não chegou à caixa dos organizadores. Se esta for a primeira inscrição, abre o email de ativação do FormSubmit e tenta outra vez.",
+          "O envio não chegou à caixa dos organizadores. Se esta for a primeira candidatura, abre o email de ativação do FormSubmit e tenta outra vez.",
         );
         return;
       }
@@ -111,71 +124,39 @@ export function InscriptionForm({
   if (enviado) {
     return (
       <div className="invitation px-6 py-10 sm:px-10">
-        <p className="text-xs tracking-[0.28em] text-destructive uppercase">
-          Inscrição incompleta
+        <p className="text-xs tracking-[0.28em] text-primary uppercase">
+          Candidatura recebida
         </p>
         <h3 className="mt-3 font-display text-4xl leading-tight italic sm:text-5xl">
-          Ainda não está completa.
+          O teu pedido chegou.
         </h3>
-        <p className="mt-5 border-2 border-destructive/50 bg-destructive/10 px-4 py-4 text-base leading-relaxed font-medium sm:text-lg">
-          Recebemos os teus dados — mas o lugar{" "}
-          <span className="underline decoration-2 underline-offset-4">
-            só fica confirmado depois do pagamento de 20€
-          </span>
-          . Sem esse passo, a inscrição não conta.
-        </p>
         <p className="mt-5 text-base leading-relaxed">
-          Enviámos a inscrição de {estado.nome.trim()} ({estado.email.trim()})
-          aos organizadores. Guarda a data: 13 de outubro, 19h às 23h. O
-          pagamento abre numa página segura da Stripe; não guardamos dados de
-          cartão.
+          Recebemos a candidatura de {estado.nome.trim()} ({estado.email.trim()}).
+          A participação está sujeita a aprovação da organização.
         </p>
-        {pagamentoUrl ? (
-          <div className="mt-8 border-2 border-primary/40 bg-primary/10 px-5 py-6 sm:px-6">
-            <p className="text-xs tracking-[0.22em] text-primary uppercase">
-              Passo em falta
-            </p>
-            <p className="mt-2 font-display text-3xl italic">Paga os 20€ agora</p>
-            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-              Clica no botão. Sem o pagamento, o teu lugar não está reservado.
-            </p>
-            <Button
-              asChild
-              className="mt-5 h-14 w-full rounded-full text-base font-semibold tracking-wide sm:text-lg"
-            >
-              <a href={pagamentoUrl} target="_blank" rel="noopener noreferrer">
-                Completar inscrição · pagar 20€
-              </a>
-            </Button>
-          </div>
-        ) : (
-          <p className="mt-6 border-2 border-destructive/40 px-4 py-3 text-sm leading-relaxed">
-            O link Stripe ainda não está publicado. A inscrição foi enviada aos
-            organizadores. Quando o pagamento abrir, o link aparece na
-            comunidade — até lá, o lugar não está confirmado.
-          </p>
-        )}
+        <p className="mt-4 text-base leading-relaxed">
+          Se fores aceite, recebes as informações para confirmares a tua
+          presença e para efetuares o pagamento. A data e o horário estão a definir. Até lá,
+          o lugar não está reservado.
+        </p>
       </div>
     );
   }
 
   return (
     <form className="invitation px-6 py-8 sm:px-10 sm:py-10" onSubmit={submeter} noValidate>
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p className="text-xs tracking-[0.22em] text-primary uppercase">
-            Inscrição
-          </p>
-          <h3 className="mt-2 font-display text-4xl italic">O teu lugar</h3>
-        </div>
-        <p className="text-sm">15 lugares.</p>
+      <div>
+        <p className="text-xs tracking-[0.22em] text-primary uppercase">
+          Formulário de candidatura
+        </p>
+        <h3 className="mt-2 font-display text-4xl italic">Quero candidatar-me</h3>
       </div>
       <p className="mt-4 max-w-prose text-sm leading-relaxed text-muted-foreground">
-        Nome, email e telemóvel. Servem para te contactar sobre este encontro e
-        para mais nada. A inscrição segue por email para os organizadores. O
-        pagamento é o passo seguinte, na Stripe.
+        As respostas servem para a organização conhecer quem pede para entrar
+        neste encontro, e para mais nada. A candidatura segue por email para os
+        organizadores. O pagamento só acontece depois da aprovação.
       </p>
-      {emailDestino ? null : (
+      {destinos.length > 0 ? null : (
         <p className="mt-4 border border-primary/30 px-4 py-3 text-sm leading-relaxed">
           A caixa de correio dos organizadores ainda não está ligada. Podes
           preencher o formulário, mas o envio fica nesta página até isso
@@ -211,6 +192,15 @@ export function InscriptionForm({
           onChange={(valor) => atualizar("nome", valor)}
         />
         <Campo
+          id="idade"
+          label="Idade"
+          erro={erros.idade}
+          inputMode="numeric"
+          autoComplete="off"
+          value={estado.idade}
+          onChange={(valor) => atualizar("idade", valor.replace(/[^\d]/g, "").slice(0, 3))}
+        />
+        <Campo
           id="email"
           label="Email"
           type="email"
@@ -231,17 +221,41 @@ export function InscriptionForm({
           value={estado.telemovel}
           onChange={(valor) => atualizar("telemovel", valor)}
         />
+        <Escolha
+          nome="experiencia"
+          pergunta="Já participaste num Love Temple ou numa experiência semelhante?"
+          valor={estado.experiencia}
+          erro={erros.experiencia}
+          onChange={(valor) => atualizar("experiencia", valor)}
+        />
+        <Texto
+          id="motiva"
+          label="O que te traz a esta edição do Love Temple?"
+          erro={erros.motiva}
+          value={estado.motiva}
+          onChange={(valor) => atualizar("motiva", valor)}
+        />
+        <Texto
+          id="explorar"
+          label="O que gostarias de explorar ou descobrir nesta experiência?"
+          erro={erros.explorar}
+          value={estado.explorar}
+          onChange={(valor) => atualizar("explorar", valor)}
+        />
+        <Texto
+          id="limites"
+          label="Existe algum limite ou necessidade que gostarias de partilhar connosco?"
+          nota="Opcional."
+          erro={erros.limites}
+          value={estado.limites}
+          onChange={(valor) => atualizar("limites", valor)}
+        />
       </div>
 
       <div className="mt-8 grid gap-4">
-        <Aceite
-          id="comunidade"
-          checked={estado.comunidade}
-          erro={erros.comunidade}
-          onChange={(valor) => atualizar("comunidade", valor)}
-        >
-          Confirmo que faço parte da comunidade anfitriã.
-        </Aceite>
+        <p className="text-xs tracking-[0.18em] text-primary uppercase">
+          Confirmações obrigatórias
+        </p>
         <Aceite
           id="maioridade"
           checked={estado.maioridade}
@@ -251,13 +265,29 @@ export function InscriptionForm({
           Confirmo que tenho 18 anos ou mais.
         </Aceite>
         <Aceite
+          id="aceito-acordos"
+          checked={estado.acordos}
+          erro={erros.acordos}
+          onChange={(valor) => atualizar("acordos", valor)}
+        >
+          Li e aceito os acordos do templo.
+        </Aceite>
+        <Aceite
+          id="aprovacao"
+          checked={estado.aprovacao}
+          erro={erros.aprovacao}
+          onChange={(valor) => atualizar("aprovacao", valor)}
+        >
+          Compreendo que a minha participação está sujeita a aprovação.
+        </Aceite>
+        <Aceite
           id="consentimento"
           checked={estado.consentimento}
           erro={erros.consentimento}
           onChange={(valor) => atualizar("consentimento", valor)}
         >
-          Consinto o tratamento do meu nome, email e telemóvel para gerir esta
-          inscrição, nos termos da{" "}
+          Autorizo o tratamento dos meus dados para efeitos de gestão da
+          candidatura, nos termos da{" "}
           <Link href="/privacidade" className="underline underline-offset-4">
             política de privacidade
           </Link>
@@ -265,20 +295,25 @@ export function InscriptionForm({
         </Aceite>
       </div>
 
+      <p className="mt-6 max-w-prose text-sm leading-relaxed text-muted-foreground">
+        Após a aprovação da candidatura, receberás as informações necessárias
+        para confirmares a tua participação e efetuares o pagamento.
+      </p>
+
       <Button
         type="submit"
         disabled={aEnviar}
-        className="mt-8 h-12 w-full rounded-full text-base sm:w-auto sm:px-8"
+        className="mt-6 h-12 w-full rounded-full text-base sm:w-auto sm:px-8"
       >
-        {aEnviar ? "A enviar…" : "Enviar inscrição"}
+        {aEnviar ? "A enviar…" : "Quero candidatar-me"}
       </Button>
       <p className="mt-4 max-w-prose text-sm leading-relaxed text-muted-foreground">
         Não há cookies. Podes retirar o consentimento quando quiseres: escreve
-        aos organizadores e a inscrição é apagada.
+        aos organizadores e a candidatura é apagada.
       </p>
       <noscript>
         <p className="mt-4 text-sm">
-          Para enviar a inscrição, o JavaScript tem de estar ativo. Mesmo assim,
+          Para enviar a candidatura, o JavaScript tem de estar ativo. Mesmo assim,
           não usamos cookies.
         </p>
       </noscript>
@@ -333,6 +368,94 @@ function Campo({
   );
 }
 
+function Texto({
+  id,
+  label,
+  nota,
+  erro,
+  value,
+  onChange,
+}: {
+  id: string;
+  label: string;
+  nota?: string;
+  erro?: string;
+  value: string;
+  onChange: (valor: string) => void;
+}) {
+  const erroId = `${id}-erro`;
+  return (
+    <div className="grid gap-2">
+      <Label htmlFor={id} className="leading-snug">
+        {label}
+      </Label>
+      {nota ? <p className="text-sm text-muted-foreground">{nota}</p> : null}
+      <textarea
+        id={id}
+        name={id}
+        rows={4}
+        maxLength={1200}
+        value={value}
+        aria-invalid={erro ? true : undefined}
+        aria-describedby={erro ? erroId : undefined}
+        onChange={(event) => onChange(event.target.value)}
+        className={campoTexto}
+      />
+      {erro ? (
+        <p id={erroId} className="text-sm text-destructive">
+          {erro}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+function Escolha({
+  nome,
+  pergunta,
+  valor,
+  erro,
+  onChange,
+}: {
+  nome: string;
+  pergunta: string;
+  valor: Experiencia;
+  erro?: string;
+  onChange: (valor: Experiencia) => void;
+}) {
+  const erroId = `${nome}-erro`;
+  return (
+    <fieldset aria-describedby={erro ? erroId : undefined}>
+      <legend className="text-sm leading-snug font-medium">{pergunta}</legend>
+      <div className="mt-3 flex gap-6">
+        {(
+          [
+            ["sim", "Sim"],
+            ["nao", "Não"],
+          ] as const
+        ).map(([opcao, etiqueta]) => (
+          <label key={opcao} className="flex items-center gap-2 text-sm">
+            <input
+              type="radio"
+              name={nome}
+              value={opcao}
+              checked={valor === opcao}
+              onChange={() => onChange(opcao)}
+              className="size-4 accent-primary"
+            />
+            {etiqueta}
+          </label>
+        ))}
+      </div>
+      {erro ? (
+        <p id={erroId} className="mt-2 text-sm text-destructive">
+          {erro}
+        </p>
+      ) : null}
+    </fieldset>
+  );
+}
+
 function Aceite({
   id,
   checked,
@@ -358,7 +481,7 @@ function Aceite({
           aria-describedby={erro ? erroId : undefined}
           className="mt-0.5 size-5"
         />
-        <Label htmlFor={id} className="inline text-sm leading-snug font-normal">
+        <Label htmlFor={id} className="inline leading-snug font-normal">
           {children}
         </Label>
       </div>

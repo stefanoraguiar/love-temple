@@ -20,16 +20,14 @@ const cormorant = Cormorant_Garamond({
 
 export const metadata: Metadata = {
   title: {
-    default: `${evento.nome} · 13 de outubro`,
+    default: `${evento.nome} Porto · ${evento.tema}`,
     template: `%s · ${evento.nome}`,
   },
-  description:
-    "Primeiro Love Temple da comunidade. 13 de outubro de 2026, das 19h às 23h. Quinze lugares. Contribuição de 20€.",
+  description: `Segunda edição do Love Temple, no Porto. Data e horário a definir. Uma jornada de morte e renascimento pelo prazer. Candidatura sujeita a aprovação.`,
   robots: { index: false, follow: false },
   openGraph: {
-    title: evento.nome,
-    description:
-      "13 de outubro, 19h às 23h. Quinze lugares, só para a nossa comunidade.",
+    title: `${evento.nome} · ${evento.tema}`,
+    description: `Data e horário a definir, no Porto. Candidatura sujeita a aprovação.`,
     locale: "pt_PT",
     type: "website",
   },
@@ -49,10 +47,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="flex min-h-full flex-col">
         <a
-          href="#inscricao"
+          href="#candidatura"
           className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-50 focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground"
         >
-          Saltar para a inscrição
+          Saltar para a candidatura
         </a>
         <Header />
         <div className="flex flex-1 flex-col pb-56 sm:pb-36">{children}</div>

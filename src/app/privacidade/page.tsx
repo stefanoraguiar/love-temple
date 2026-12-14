@@ -6,7 +6,7 @@ import { emailPrivacidade, evento } from "@/lib/evento";
 export const metadata: Metadata = {
   title: "Privacidade",
   description:
-    "Como o Love Temple trata o nome, o email e o telemóvel da inscrição. Sem cookies.",
+    "Como o Love Temple trata os dados da candidatura. Sem cookies.",
 };
 
 export default function Privacidade() {
@@ -18,15 +18,15 @@ export default function Privacidade() {
       <h1 className="mt-4 font-display text-6xl italic">Privacidade</h1>
       <p className="mt-6 text-lg leading-relaxed text-foreground/85">
         Esta página explica, em português claro, o que acontece aos dados que
-        deixas no formulário de inscrição do {evento.nome}, e ao feedback
+        deixas no formulário de candidatura do {evento.nome}, e ao feedback
         anónimo da página privada de eco.
       </p>
 
       <div className="mt-12 space-y-10 text-base leading-relaxed">
         <Secao titulo="Quem é responsável">
           <p>
-            O responsável pelo tratamento é a {evento.responsavel}, para o
-            encontro de {evento.dataLabel}.
+            O responsável pelo tratamento é a {evento.responsavel}, para este
+            encontro. A data e o horário estão a definir.
           </p>
           {email ? (
             <p className="mt-3">
@@ -49,24 +49,33 @@ export default function Privacidade() {
           <p>Só o que pedimos no formulário, e só se o enviares:</p>
           <ul className="mt-3 list-disc space-y-1 pl-5">
             <li>nome</li>
+            <li>idade</li>
             <li>email</li>
             <li>telemóvel</li>
-            <li>a confirmação de que fazes parte da comunidade</li>
+            <li>se já participaste num Love Temple ou numa experiência semelhante</li>
+            <li>o que te traz a esta edição</li>
+            <li>o que gostarias de explorar ou descobrir</li>
+            <li>limites ou necessidades, se os indicares</li>
             <li>a confirmação de que tens 18 anos ou mais</li>
+            <li>a aceitação dos acordos do templo</li>
+            <li>a confirmação de que compreendes que a participação está sujeita a aprovação</li>
             <li>o consentimento para este tratamento</li>
           </ul>
           <p className="mt-3">
-            Não pedimos dados de pagamento. Se continuares para a Stripe, o
-            cartão é tratado por eles, no site deles, segundo a política da
-            Stripe. Esse passo é separado desta inscrição.
+            Não pedimos dados de pagamento nesta página. Se a candidatura for
+            aprovada, o pagamento faz-se depois, pelas instruções dos
+            organizadores. Se esse passo for na Stripe, o cartão é tratado por
+            eles, no site deles, segundo a política da Stripe.
           </p>
         </Secao>
 
         <Secao titulo="Para que servem">
           <p>
-            Para gerir a tua participação neste encontro: confirmar o lugar,
-            dizer-te o espaço quando estiver definido, e contactar-te se alguma
-            coisa mudar. Não há newsletter, não há perfil, não há publicidade.
+            Para avaliar e gerir a tua candidatura a este encontro: decidir a
+            aprovação, dizer-te o espaço se fores aceite, enviar as instruções
+            de pagamento e contactar-te se alguma coisa mudar. A candidatura
+            não reserva lugar. Não há newsletter, não há perfil, não há
+            publicidade.
           </p>
         </Secao>
 
@@ -74,19 +83,18 @@ export default function Privacidade() {
           <p>
             O tratamento assenta no teu consentimento, artigo 6.º, n.º 1, alínea
             a) do RGPD. A caixa não vem preenchida. Se não consentires, a
-            inscrição não é enviada.
+            candidatura não é enviada.
           </p>
           <p className="mt-3">
             Podes retirar o consentimento a qualquer momento. Quando o fizeres,
-            os organizadores apagam a inscrição e o lugar deixa de estar
-            reservado.
+            os organizadores apagam a candidatura.
           </p>
         </Secao>
 
         <Secao titulo="Quanto tempo ficam">
           <p>
-            Os organizadores conservam o email da inscrição até 30 dias depois
-            do encontro, ou seja, até {evento.retencao}. Depois apagam essa
+            Os organizadores conservam o email da candidatura até 30 dias depois
+            do encontro. Depois apagam essa
             mensagem e qualquer cópia destes dados, a menos que peças o
             apagamento antes.
           </p>
@@ -95,7 +103,7 @@ export default function Privacidade() {
         <Secao titulo="Com quem são partilhados">
           <p>
             A página está no GitHub Pages e não recebe o formulário. O browser
-            envia o nome, o email e o telemóvel ao{" "}
+            envia as respostas da candidatura ao{" "}
             <a
               className="underline underline-offset-4"
               href="https://formsubmit.co"
@@ -110,9 +118,9 @@ export default function Privacidade() {
           </p>
           <p className="mt-3">
             Não vendemos estes dados nem os passamos a ferramentas de
-            marketing. A Stripe só recebe o que tu próprio introduzires na
-            página de pagamento, se decidires avançar. Esse passo é separado
-            desta inscrição.
+            marketing. A Stripe, se for usada no pagamento depois da aprovação,
+            só recebe o que tu próprio introduzires na página de pagamento.
+            Esse passo é separado desta candidatura.
           </p>
         </Secao>
 
@@ -122,7 +130,7 @@ export default function Privacidade() {
             Aí não pedimos nome, email nem telemóvel. Guardamos apenas as
             respostas às perguntas (escalas e, se quiseres, um texto livre) e a
             hora do envio, numa folha Google dos organizadores. Não ligamos
-            essas respostas à inscrição.
+            essas respostas à candidatura.
           </p>
         </Secao>
 
@@ -162,8 +170,8 @@ export default function Privacidade() {
       </div>
 
       <p className="mt-14">
-        <Link href="/#inscricao" className="text-sm underline underline-offset-4">
-          Voltar à inscrição
+        <Link href="/#candidatura" className="text-sm underline underline-offset-4">
+          Voltar à candidatura
         </Link>
       </p>
     </main>

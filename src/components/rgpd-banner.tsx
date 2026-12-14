@@ -18,8 +18,8 @@ export function RgpdBanner() {
       >
         <p className="max-w-3xl text-sm leading-relaxed text-foreground/90">
           Este site não usa cookies nem guarda nada no teu browser. Se te
-          inscreveres, tratamos o teu nome, email e telemóvel só para organizar
-          o Love Temple, e só com o teu consentimento.
+          candidatares, tratamos os dados do formulário só para gerir a
+          candidatura ao Love Temple, e só com o teu consentimento.
         </p>
         <div className="flex shrink-0 gap-2">
           <Button variant="outline" asChild className="h-10 rounded-full px-4">

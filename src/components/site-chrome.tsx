@@ -26,7 +26,7 @@ export function Header() {
             Acordos
           </Link>
           <Button asChild className="h-10 rounded-full px-4">
-            <Link href="/#inscricao">Inscrever</Link>
+            <Link href="/#candidatura">Candidatar</Link>
           </Button>
         </nav>
       </div>

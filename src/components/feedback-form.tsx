@@ -102,7 +102,7 @@ export function FeedbackForm({ endpoint }: { endpoint: string | null }) {
         <h2 className="mt-3 font-display text-4xl italic">Obrigado.</h2>
         <p className="mt-4 text-base leading-relaxed">
           A tua resposta chegou de forma anónima. Não pedimos nome nem contacto,
-          e não a ligamos à inscrição.
+          e não a ligamos à candidatura.
         </p>
       </div>
     );
@@ -119,7 +119,7 @@ export function FeedbackForm({ endpoint }: { endpoint: string | null }) {
       <p className="mt-4 max-w-prose text-sm leading-relaxed text-muted-foreground">
         Cinco notas e, se quiseres, um texto livre. É anónimo: não pedimos nome,
         email nem telemóvel. Os organizadores não conseguem ligar isto à tua
-        inscrição.
+        candidatura.
       </p>
 
       {!endpoint ? (

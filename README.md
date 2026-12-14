@@ -1,6 +1,6 @@
 # Love Temple
 
-Página de inscrição do primeiro Love Temple: 13 de outubro de 2026, das 19h às 23h, quinze lugares, só para a comunidade. O texto está em português de Portugal. O pagamento é um link Stripe. O site não usa cookies.
+Página da 2.ª edição do Love Temple, Renascer pelo Prazer, no Porto. A data e o horário estão a definir. A entrada é por candidatura, sujeita a aprovação. O texto está em português de Portugal. O pagamento faz-se depois da aprovação. O site não usa cookies.
 
 A página é estática e publica-se no GitHub Pages, no teu domínio. O formulário não fica guardado no GitHub: o browser envia-o por email aos organizadores, através do [FormSubmit](https://formsubmit.co).
 
@@ -45,7 +45,7 @@ git push -u github main
 
 Substitui `USERNAME` pelo teu utilizador ou organização no GitHub.
 
-## O que configurar antes de abrir inscrições
+## O que configurar antes de abrir candidaturas
 
 Em `.env.local`, e nos segredos do repositório GitHub com os mesmos nomes:
 
@@ -56,14 +56,14 @@ CONTACT_EMAIL=privacidade@o-teu-dominio.pt
 FEEDBACK_ENDPOINT=https://script.google.com/macros/s/xxxx/exec
 ```
 
-- `INSCRICAO_EMAIL` é a caixa que recebe cada inscrição. Fica visível no código da página, porque o browser precisa do endereço para enviar o formulário. Na primeira vez, o FormSubmit manda um email de ativação: sem esse clique, as inscrições não chegam.
-- `STRIPE_PAYMENT_LINK` tem de ser `https` e estar num domínio `stripe.com` (os Payment Links vivem em `buy.stripe.com`). Enquanto estiver vazio, a inscrição segue na mesma e a página diz que o pagamento ainda não abriu.
-- `CONTACT_EMAIL` aparece em `/privacidade` para pedidos de acesso, correção ou apagamento. Se ficar vazio, usa-se o `INSCRICAO_EMAIL`.
+- As candidaturas seguem para os endereços em `src/lib/evento.ts`. Ficam visíveis no código da página, porque o browser precisa de saber para onde enviar. Na primeira vez, o FormSubmit manda um email de ativação a cada endereço: sem esse clique, as candidaturas não chegam.
+- `STRIPE_PAYMENT_LINK` já não é mostrado na página. O pagamento segue depois da aprovação, com as instruções que os organizadores enviarem. O segredo pode ficar no repositório.
+- `CONTACT_EMAIL` aparece em `/privacidade` para pedidos de acesso, correção ou apagamento. Se ficar vazio, usa-se o primeiro endereço da candidatura.
 - `FEEDBACK_ENDPOINT` é o Web App do Google Apps Script que grava o feedback anónimo de `/eco/` na tua Sheet. Passos e script em [`docs/eco-feedback.md`](docs/eco-feedback.md). Sem este valor, a página `/eco/` abre na mesma, mas o envio fica bloqueado.
 
 O nome legal dos organizadores está em `src/lib/evento.ts`, no campo `responsavel`. Substitui pela entidade real.
 
-Os quinze lugares não se contam sozinhos. Quando a lista fechar, muda `inscricoesAbertas` para `false` nesse ficheiro e publica outra vez.
+Quando quiseres fechar as candidaturas, muda `inscricoesAbertas` para `false` em `src/lib/evento.ts` e publica outra vez.
 
 ## Publicar no GitHub Pages
 
