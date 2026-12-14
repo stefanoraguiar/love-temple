@@ -57,8 +57,11 @@ export const evento = {
   edicao: "2.ª edição",
   tema: "Renascer pelo Prazer",
   responsavel: "Organização do Love Temple",
-  dataLabel: "A definir",
-  horario: "A definir",
+  dataLabel: "29 de dezembro de 2026",
+  dia: "29",
+  mes: "dezembro",
+  ano: "2026",
+  horario: "19h",
   fuso: "",
   local: "Porto (centro)",
   localNota:

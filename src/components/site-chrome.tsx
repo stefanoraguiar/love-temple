@@ -20,8 +20,14 @@ export function Header() {
             O templo
           </Link>
           <Link
-            href="/#acordos"
+            href="/#facilitadores"
             className="hidden text-foreground/75 transition-colors hover:text-foreground md:inline"
+          >
+            Facilitadores
+          </Link>
+          <Link
+            href="/#acordos"
+            className="hidden text-foreground/75 transition-colors hover:text-foreground lg:inline"
           >
             Acordos
           </Link>

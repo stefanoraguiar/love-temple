@@ -108,10 +108,11 @@ export default function Page() {
             </div>
 
             <aside className="border border-primary/30 bg-card/50 p-7 sm:p-8">
-              <p className="font-display text-5xl leading-none text-primary italic sm:text-6xl">
-                {evento.dataLabel}
+              <p className="font-display text-6xl leading-[0.85] text-primary italic sm:text-7xl">
+                {evento.dia}
               </p>
-              <p className="mt-3 text-xs tracking-[0.24em] uppercase">data</p>
+              <p className="mt-3 font-display text-4xl italic">{evento.mes}</p>
+              <p className="mt-3 text-xs tracking-[0.24em] uppercase">{evento.ano}</p>
               <dl className="mt-8 grid gap-5 text-sm">
                 <div>
                   <dt className="text-xs tracking-[0.18em] text-primary uppercase">
@@ -290,6 +291,47 @@ export default function Page() {
               Precisas apenas de estar disponível para nascer de novo.”
             </p>
           </div>
+        </div>
+      </section>
+
+      <section id="facilitadores" className="scroll-mt-24 border-t border-primary/15">
+        <div className="mx-auto w-full max-w-6xl px-5 py-20 sm:px-8 sm:py-28">
+          <h2 className="font-display text-5xl italic sm:text-6xl">Facilitadores</h2>
+          <article className="mt-12 grid items-center gap-10 md:grid-cols-[auto_minmax(0,1fr)] md:gap-16">
+            <img
+              src="/fotos/catia-sofia.webp"
+              alt="Cátia Sofia, com um lenço colorido e brincos azuis."
+              width={720}
+              height={960}
+              loading="lazy"
+              decoding="async"
+              className="size-52 rounded-full border border-primary/30 object-cover object-[center_18%] sm:size-64"
+            />
+            <div>
+              <h3 className="font-display text-4xl italic">Cátia Sofia</h3>
+              <p className="mt-5 max-w-2xl text-base leading-relaxed text-foreground/85 sm:text-lg">
+                Cátia Sofia, sacerdotisa, celebrante de rituais e facilitadora de
+                processos de transformação pessoal. O meu caminho espiritual tem
+                passado pelo estudo e pela vivência da astrologia, da
+                ritualística ancestral, do feminino e masculino sagrados e da
+                sexualidade consciente. Através de retiros, cerimónias e
+                experiências individuais e coletivas, convido à redescoberta do
+                corpo como templo, do prazer como força vital e da sexualidade
+                como caminho de expansão da consciência.
+              </p>
+            </div>
+          </article>
+          <ul className="mt-16 grid gap-14 sm:grid-cols-2">
+            {["Carina Cardoso", "Annys"].map((nome) => (
+              <li key={nome}>
+                <div
+                  aria-hidden="true"
+                  className="size-52 rounded-full border border-primary/30 bg-card/50 sm:size-64"
+                />
+                <h3 className="mt-6 font-display text-4xl italic">{nome}</h3>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 

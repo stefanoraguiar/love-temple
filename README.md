@@ -1,6 +1,6 @@
 # Love Temple
 
-Página da 2.ª edição do Love Temple, Renascer pelo Prazer, no Porto. A data e o horário estão a definir. A entrada é por candidatura, sujeita a aprovação. O texto está em português de Portugal. O pagamento faz-se depois da aprovação. O site não usa cookies.
+Página da 2.ª edição do Love Temple, Renascer pelo Prazer, no Porto, a 29 de dezembro de 2026, às 19h. A entrada é por candidatura, sujeita a aprovação. O texto está em português de Portugal. O pagamento faz-se depois da aprovação. O site não usa cookies.
 
 A página é estática e publica-se no GitHub Pages, no teu domínio. O formulário não fica guardado no GitHub: o browser envia-o por email aos organizadores, através do [FormSubmit](https://formsubmit.co).
 

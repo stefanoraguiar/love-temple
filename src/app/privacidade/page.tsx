@@ -26,7 +26,7 @@ export default function Privacidade() {
         <Secao titulo="Quem é responsável">
           <p>
             O responsável pelo tratamento é a {evento.responsavel}, para este
-            encontro. A data e o horário estão a definir.
+            encontro de {evento.dataLabel}, às {evento.horario}.
           </p>
           {email ? (
             <p className="mt-3">

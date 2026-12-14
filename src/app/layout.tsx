@@ -23,11 +23,11 @@ export const metadata: Metadata = {
     default: `${evento.nome} Porto · ${evento.tema}`,
     template: `%s · ${evento.nome}`,
   },
-  description: `Segunda edição do Love Temple, no Porto. Data e horário a definir. Uma jornada de morte e renascimento pelo prazer. Candidatura sujeita a aprovação.`,
+  description: `Segunda edição do Love Temple, no Porto, a ${evento.dataLabel}, às ${evento.horario}. Uma jornada de morte e renascimento pelo prazer. Candidatura sujeita a aprovação.`,
   robots: { index: false, follow: false },
   openGraph: {
     title: `${evento.nome} · ${evento.tema}`,
-    description: `Data e horário a definir, no Porto. Candidatura sujeita a aprovação.`,
+    description: `${evento.dataLabel}, às ${evento.horario}, no Porto. Candidatura sujeita a aprovação.`,
     locale: "pt_PT",
     type: "website",
   },
