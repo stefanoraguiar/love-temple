@@ -321,16 +321,51 @@ export default function Page() {
               </p>
             </div>
           </article>
-          <ul className="mt-16 grid gap-14 sm:grid-cols-2">
-            {["Carina Cardoso", "Annys"].map((nome) => (
-              <li key={nome}>
-                <div
-                  aria-hidden="true"
-                  className="size-52 rounded-full border border-primary/30 bg-card/50 sm:size-64"
-                />
-                <h3 className="mt-6 font-display text-4xl italic">{nome}</h3>
-              </li>
-            ))}
+          <article className="mt-16 grid items-center gap-10 md:grid-cols-[auto_minmax(0,1fr)] md:gap-16">
+            <img
+              src="/fotos/carina-cardoso.png"
+              alt="Carina Cardoso sentada no chão de um palco, de microfone na mão, com as pernas cruzadas."
+              width={386}
+              height={386}
+              loading="lazy"
+              decoding="async"
+              className="size-52 rounded-full border border-primary/30 object-cover sm:size-64"
+            />
+            <div>
+              <h3 className="font-display text-4xl italic">Carina Cardoso</h3>
+              <div className="mt-5 max-w-2xl space-y-4 text-base leading-relaxed text-foreground/85 sm:text-lg">
+                <p>
+                  Terapeuta somática com especialização em trauma. Trabalhando
+                  com integração emocional, sexualidade consciente e estados
+                  ampliados de consciência.
+                </p>
+                <p>
+                  Desde 2018 que facilita círculos e vivências de
+                  autoconhecimento, e em 2023 começou a focar mais na parte de
+                  sexualidade consciente com base no consentimento, tantra e
+                  experiência somática. Faz parte de algumas comunidades
+                  sex-positiv e pos-positiv facilitando workshops, conduzindo e
+                  criando retiros e festivais.
+                </p>
+                <p>
+                  Co-fundadora da OUSARE, movimento e comunidade Não-Mono.
+                </p>
+                <p>
+                  Ser queer e não mono são duas características que impactam
+                  diretamente o seu trabalho, criando espaços que são
+                  acolhedores para as diferentes formas de amar e se relacionar.
+                </p>
+              </div>
+            </div>
+          </article>
+          <ul className="mt-16">
+            <li>
+              <div
+                aria-hidden="true"
+                className="size-52 rounded-full border border-primary/30 bg-card/50 sm:size-64"
+              />
+              <h3 className="mt-6 font-display text-4xl italic">Annys</h3>
+            </li>
           </ul>
         </div>
       </section>
