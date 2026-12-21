@@ -1,6 +1,6 @@
 import { InscriptionForm } from "@/components/inscription-form";
 import { Button } from "@/components/ui/button";
-import { destinosInscricao, evento } from "@/lib/evento";
+import { endpointInscricao, evento } from "@/lib/evento";
 
 const jornada = [
   {
@@ -59,7 +59,7 @@ const acordos = [
 ];
 
 export default function Page() {
-  const destinos = destinosInscricao();
+  const endpoint = endpointInscricao();
 
   return (
     <main>
@@ -415,7 +415,7 @@ export default function Page() {
             </div>
           </div>
           {evento.inscricoesAbertas ? (
-            <InscriptionForm destinos={destinos} />
+            <InscriptionForm endpoint={endpoint} />
           ) : (
             <div className="invitation px-6 py-10 sm:px-10">
               <p className="text-xs tracking-[0.22em] text-primary uppercase">
