@@ -31,7 +31,6 @@ export type DadosInscricao = {
   acordos: boolean;
   aprovacao: boolean;
   consentimento: boolean;
-  empresa: string;
 };
 
 const LIMITE_RESPOSTA = 1200;

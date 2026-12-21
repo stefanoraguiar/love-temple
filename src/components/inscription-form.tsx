@@ -30,7 +30,6 @@ const inicial: Estado = {
   acordos: false,
   aprovacao: false,
   consentimento: false,
-  empresa: "",
 };
 
 const campoTexto =
@@ -89,11 +88,6 @@ export function InscriptionForm({ endpoint }: { endpoint: string }) {
     event.preventDefault();
     setErroGeral("");
 
-    if (estado.empresa.trim()) {
-      setEnviado(true);
-      return;
-    }
-
     const encontrados = validarInscricao(estado);
     setErros(encontrados);
     if (Object.keys(encontrados).length > 0) return;
@@ -108,7 +102,6 @@ export function InscriptionForm({ endpoint }: { endpoint: string }) {
       motiva: dados.motiva,
       explorar: dados.explorar,
       limites: dados.limites,
-      empresa: estado.empresa,
       evento: `${evento.nome} — ${evento.edicao} (${evento.dataLabel})`,
     };
     setAEnviar(true);
@@ -166,18 +159,6 @@ export function InscriptionForm({ endpoint }: { endpoint: string }) {
         neste encontro, e para mais nada. A candidatura segue por email para os
         organizadores. O pagamento só acontece depois da aprovação.
       </p>
-
-      <div className="sr-only" aria-hidden="true">
-        <label htmlFor="empresa">Empresa</label>
-        <input
-          id="empresa"
-          name="empresa"
-          tabIndex={-1}
-          autoComplete="off"
-          value={estado.empresa}
-          onChange={(event) => atualizar("empresa", event.target.value)}
-        />
-      </div>
 
       <div className="mt-8 grid gap-5">
         <Campo
