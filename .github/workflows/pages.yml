@@ -33,7 +33,7 @@ jobs:
       - name: Construir
         run: npm run build
         env:
-          INSCRICAO_EMAIL: ${{ secrets.INSCRICAO_EMAIL }}
+          NEXT_PUBLIC_INSCRICAO_ENDPOINT: ${{ vars.NEXT_PUBLIC_INSCRICAO_ENDPOINT }}
           STRIPE_PAYMENT_LINK: ${{ secrets.STRIPE_PAYMENT_LINK }}
           CONTACT_EMAIL: ${{ secrets.CONTACT_EMAIL }}
           FEEDBACK_ENDPOINT: ${{ secrets.FEEDBACK_ENDPOINT }}

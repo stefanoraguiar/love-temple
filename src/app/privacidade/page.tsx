@@ -103,18 +103,16 @@ export default function Privacidade() {
         <Secao titulo="Com quem são partilhados">
           <p>
             A página está no GitHub Pages e não recebe o formulário. O browser
-            envia as respostas da candidatura ao{" "}
+            envia as respostas da candidatura para o serviço de inscrição em{" "}
             <a
               className="underline underline-offset-4"
-              href="https://formsubmit.co"
+              href="https://eventos.catiasofiarituais.com"
               target="_blank"
               rel="noopener noreferrer"
             >
-              FormSubmit
+              eventos.catiasofiarituais.com
             </a>
-            , que os entrega por email à caixa dos organizadores. O endereço
-            dessa caixa fica visível no código da página, porque o browser
-            precisa de saber para onde enviar.
+            , que as entrega por email aos organizadores através do Resend.
           </p>
           <p className="mt-3">
             Não vendemos estes dados nem os passamos a ferramentas de

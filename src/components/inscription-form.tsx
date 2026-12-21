@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { evento } from "@/lib/evento";
 import {
   normalizar,
   validarInscricao,
@@ -44,23 +45,20 @@ async function enviarCandidatura(
   corpo: Record<string, string>,
 ): Promise<ResultadoEnvio> {
   try {
-    const resposta = await fetch(
-      `https://formsubmit.co/ajax/${encodeURIComponent(destino)}`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
-        },
-        body: JSON.stringify(corpo),
-        signal: AbortSignal.timeout(ESPERA_ENVIO_MS),
+    const resposta = await fetch(destino, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
       },
-    );
+      body: JSON.stringify(corpo),
+      signal: AbortSignal.timeout(ESPERA_ENVIO_MS),
+    });
     const json = (await resposta.json().catch(() => null)) as {
-      success?: string | boolean;
+      ok?: boolean;
     } | null;
     return {
-      ok: resposta.ok && (json?.success === true || json?.success === "true"),
+      ok: resposta.ok && json?.ok === true,
       demora: false,
     };
   } catch (erro) {
@@ -69,30 +67,7 @@ async function enviarCandidatura(
   }
 }
 
-/** Mostra o ecrã de confirmação assim que uma caixa aceita. Não espera pela outra. */
-function primeiroEnvio(pedidos: Promise<ResultadoEnvio>[]): Promise<"ok" | "demora" | "falha"> {
-  return new Promise((resolve) => {
-    let faltam = pedidos.length;
-    let demorou = false;
-    if (faltam === 0) {
-      resolve("falha");
-      return;
-    }
-    for (const pedido of pedidos) {
-      pedido.then((resultado) => {
-        if (resultado.ok) {
-          resolve("ok");
-          return;
-        }
-        if (resultado.demora) demorou = true;
-        faltam -= 1;
-        if (faltam === 0) resolve(demorou ? "demora" : "falha");
-      });
-    }
-  });
-}
-
-export function InscriptionForm({ destinos }: { destinos: string[] }) {
+export function InscriptionForm({ endpoint }: { endpoint: string }) {
   const [estado, setEstado] = useState<Estado>(inicial);
   const [erros, setErros] = useState<ErrosInscricao>({});
   const [erroGeral, setErroGeral] = useState("");
@@ -123,42 +98,28 @@ export function InscriptionForm({ destinos }: { destinos: string[] }) {
     setErros(encontrados);
     if (Object.keys(encontrados).length > 0) return;
 
-    if (destinos.length === 0) {
-      setErroGeral(
-        "A caixa de correio dos organizadores ainda não está ligada. Até lá, a candidatura não sai desta página.",
-      );
-      return;
-    }
-
     const dados = normalizar(estado);
     const corpo = {
       nome: dados.nome,
       idade: dados.idade,
       email: dados.email,
       telemovel: dados.telemovel,
-      ja_participaste: dados.experiencia,
-      o_que_te_traz: dados.motiva,
-      o_que_gostarias_de_explorar: dados.explorar,
-      limites_ou_necessidades: dados.limites || "Não indicado",
-      confirma_18: "sim",
-      aceita_acordos: "sim",
-      sujeita_a_aprovacao: "sim",
-      _subject: `Candidatura Love Temple — ${dados.nome}`,
-      _template: "table",
-      _captcha: "false",
-      _replyto: dados.email,
+      experiencia: dados.experiencia,
+      motiva: dados.motiva,
+      explorar: dados.explorar,
+      limites: dados.limites,
+      empresa: estado.empresa,
+      evento: `${evento.nome} — ${evento.edicao} (${evento.dataLabel})`,
     };
     setAEnviar(true);
     try {
-      const resultado = await primeiroEnvio(
-        destinos.map((destino) => enviarCandidatura(destino, corpo)),
-      );
-      if (resultado === "ok") {
+      const resultado = await enviarCandidatura(endpoint, corpo);
+      if (resultado.ok) {
         setEnviado(true);
         return;
       }
       setErroGeral(
-        resultado === "demora"
+        resultado.demora
           ? "O envio demorou demais e foi interrompido. Espera um minuto e tenta outra vez."
           : "O envio não chegou aos organizadores. Espera um minuto e tenta outra vez.",
       );
@@ -205,13 +166,6 @@ export function InscriptionForm({ destinos }: { destinos: string[] }) {
         neste encontro, e para mais nada. A candidatura segue por email para os
         organizadores. O pagamento só acontece depois da aprovação.
       </p>
-      {destinos.length > 0 ? null : (
-        <p className="mt-4 border border-primary/30 px-4 py-3 text-sm leading-relaxed">
-          A caixa de correio dos organizadores ainda não está ligada. Podes
-          preencher o formulário, mas o envio fica nesta página até isso
-          acontecer.
-        </p>
-      )}
 
       <div className="sr-only" aria-hidden="true">
         <label htmlFor="empresa">Empresa</label>

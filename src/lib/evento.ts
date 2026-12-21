@@ -1,6 +1,6 @@
 /**
- * Dados do encontro. As candidaturas seguem para os endereços
- * em destinosInscricao. O email de privacidade vem de CONTACT_EMAIL.
+ * Dados do encontro. As candidaturas seguem para o endpoint
+ * de inscrição. O email de privacidade vem de CONTACT_EMAIL.
  */
 
 function linkStripeSeguro(url: string): string | null {
@@ -43,13 +43,19 @@ function emailValido(valor: string | undefined): string | null {
   return email;
 }
 
-/** Caixas que recebem a candidatura. Ficam no JavaScript da página, porque o browser envia o email. */
-export function destinosInscricao(): string[] {
-  return ["catiasofiarituais@gmail.com", "stefano@stefanoaguiar.com"];
+const ENDPOINT_INSCRICAO_PADRAO =
+  "https://eventos.catiasofiarituais.com/api/love-temple/inscricao";
+
+/** Destino do POST da candidatura. O browser envia o JSON; o servidor trata do email. */
+export function endpointInscricao(): string {
+  const bruto = process.env.NEXT_PUBLIC_INSCRICAO_ENDPOINT?.trim() ?? "";
+  return bruto || ENDPOINT_INSCRICAO_PADRAO;
 }
 
+const EMAIL_PRIVACIDADE_PADRAO = "catiasofiarituais@gmail.com";
+
 export function emailPrivacidade(): string | null {
-  return emailValido(process.env.CONTACT_EMAIL) ?? destinosInscricao()[0] ?? null;
+  return emailValido(process.env.CONTACT_EMAIL) ?? EMAIL_PRIVACIDADE_PADRAO;
 }
 
 export const evento = {
