@@ -358,6 +358,27 @@ export default function Page() {
               </div>
             </div>
           </article>
+          <article className="mt-16 grid items-center gap-10 md:grid-cols-[auto_minmax(0,1fr)] md:gap-16">
+            <img
+              src="/fotos/luis-louro.webp"
+              alt="Luís Louro, de gorro branco, de perfil, com os olhos fechados à luz do sol."
+              width={720}
+              height={1274}
+              loading="lazy"
+              decoding="async"
+              className="size-52 rounded-full border border-primary/30 object-cover object-[center_32%] sm:size-64"
+            />
+            <div>
+              <h3 className="font-display text-4xl italic">Luís Louro</h3>
+              <p className="mt-5 max-w-2xl text-base leading-relaxed text-foreground/85 sm:text-lg">
+                Entre o yoga integral, o tantra e os círculos de homens, Luís
+                Louro Oliveira acompanha percursos de regresso ao corpo e à
+                verdade relacional. Uma prática enraizada no corpo,
+                não-hierárquica e atenta ao consentimento, construída ao longo
+                de mais de duas décadas de ensino e facilitação.
+              </p>
+            </div>
+          </article>
           <ul className="mt-16">
             <li>
               <div
