@@ -391,6 +391,12 @@ export default function Page() {
             />
             <div>
               <h3 className="font-display text-4xl italic">Annys</h3>
+              <p className="mt-5 max-w-2xl text-base leading-relaxed text-foreground/85 sm:text-lg">
+                Annys é artista e exploradora das expressões do corpo, do
+                erotismo e da liberdade. Sua arte investiga o desejo, a
+                identidade e a sensualidade como formas de expressão,
+                questionamento e desconstrução de padrões.
+              </p>
             </div>
           </article>
         </div>
