@@ -379,15 +379,26 @@ export default function Page() {
               </p>
             </div>
           </article>
-          <ul className="mt-16">
-            <li>
-              <div
-                aria-hidden="true"
-                className="size-52 rounded-full border border-primary/30 bg-card/50 sm:size-64"
-              />
-              <h3 className="mt-6 font-display text-4xl italic">Annys</h3>
-            </li>
-          </ul>
+          <article className="mt-16 grid items-center gap-10 md:grid-cols-[auto_minmax(0,1fr)] md:gap-16">
+            <img
+              src="/fotos/annys.webp"
+              alt="Annys, a sorrir, com o cabelo rapado e um piercing no nariz."
+              width={720}
+              height={720}
+              loading="lazy"
+              decoding="async"
+              className="size-52 rounded-full border border-primary/30 object-cover object-[center_22%] sm:size-64"
+            />
+            <div>
+              <h3 className="font-display text-4xl italic">Annys</h3>
+              <p className="mt-5 max-w-2xl text-base leading-relaxed text-foreground/85 sm:text-lg">
+                Annys é artista e exploradora das expressões do corpo, do
+                erotismo e da liberdade. Sua arte investiga o desejo, a
+                identidade e a sensualidade como formas de expressão,
+                questionamento e desconstrução de padrões.
+              </p>
+            </div>
+          </article>
         </div>
       </section>
 
